@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'" />
+<title>Schedule — JAINA Convention 2027</title>
+<link rel="stylesheet" href="assets/site.css?v=20260805g" />
+<style>
+  .controls{position:sticky;top:70px;z-index:40;background:rgba(251,249,243,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:14px 0}
+  .days{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .day{border:0;background:none;font-family:var(--fs-sans);font-size:14.5px;font-weight:600;color:var(--muted);padding:7px 14px;cursor:pointer;border-radius:8px}
+  .day:hover{color:var(--ink)}
+  .day.active{background:var(--ink);color:#fff}
+  .day small{display:block;font-weight:400;font-size:11.5px;opacity:.7}
+  .filters{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .filters .lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+  .tk-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .tk-chip .sw{width:9px;height:9px;border-radius:50%}
+  .tk-chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .schsearch{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .schsearch input{border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:14px;font-family:inherit;width:180px;background:#fff}
+  .tgroup{display:grid;grid-template-columns:92px 1fr;gap:18px;margin-bottom:8px}
+  .tgroup .time{font-family:var(--fs-disp);font-weight:600;color:var(--ultra);font-size:15px;padding-top:15px;text-align:right}
+  .slots{display:flex;flex-direction:column;gap:9px}
+  .scard{background:#fff;border:1px solid var(--line);border-left:3px solid var(--ultra);border-radius:0 9px 9px 0;padding:13px 15px;display:flex;justify-content:space-between;gap:14px;transition:box-shadow .15s}
+  .scard:hover{box-shadow:0 6px 18px rgba(10,42,94,.10)}
+  .scard-main{flex:1 1 auto;cursor:pointer}
+  .scard-main:hover h3{color:var(--ultra)}
+  .scard.open{border-left-width:5px}
+  .scard h3{font-family:var(--fs-disp);font-size:16.5px;font-weight:600;margin-bottom:3px}
+  .scard h3 .chev{float:right;color:var(--muted);font-weight:400;font-size:15px;transition:transform .2s}
+  .scard.open h3 .chev{transform:rotate(90deg)}
+  .scard .meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+  .scard .who{color:var(--ultra);font-weight:500}
+  .scard a.who{text-decoration:none}
+  .scard a.who:hover{text-decoration:underline}
+  .scard .tk{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+  .scard-desc{margin-top:11px;padding-top:11px;border-top:1px dashed var(--line);font-size:14px;color:var(--muted);line-height:1.55;max-width:64ch}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:18px}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:middle}
+  .empty{padding:48px;text-align:center;color:var(--muted)}
+  .viewtoggle{display:inline-flex;gap:4px;background:#f3efe4;border-radius:10px;padding:4px;margin-bottom:12px}
+  .vt{border:0;background:none;font-family:var(--fs-sans);font-size:13.5px;font-weight:600;color:var(--muted);padding:6px 16px;border-radius:7px;cursor:pointer}
+  .vt.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .day .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+  .daygroup{margin-bottom:34px}
+  .daygroup-h{font-family:var(--fs-disp);font-size:21px;font-weight:700;color:var(--ink);margin:0 0 16px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+  @media(max-width:760px){.tgroup{grid-template-columns:1fr}.tgroup .time{text-align:left}.controls{top:0}.schsearch{margin-left:0;width:100%}.schsearch input{flex:1}}
+</style>
+</head>
+<body data-page="schedule">
+<div id="site-header"></div>
+
+<section class="pagehero"><div class="wrap">
+  <span class="eyebrow">Schedule</span>
+  <h1>Four Days to Align, Uplift, and Inspire</h1>
+  <p class="lead">Filter by day or track, and tap a session for details. <span class="muted">Subject to change. The detailed schedule will be published closer to the Convention. All times are in CST.</span></p>
+</div></section>
+
+<div class="controls"><div class="wrap">
+  <div class="viewtoggle" id="viewtoggle"></div>
+  <div class="days" id="days"></div>
+  <div class="filters"><span class="lbl" id="trackLbl">Track</span><span id="tracks"></span>
+    <span class="schsearch"><input id="q" type="text" placeholder="Search the program…" oninput="render()" aria-label="Search the program"></span>
+  </div>
+</div></div>
+
+<section class="section" style="padding-top:30px"><div class="wrap">
+  <div class="note" style="margin-bottom:18px">This schedule is tentative and subject to change. The detailed schedule — sessions, speakers, and rooms — will be published closer to the Convention.</div>
+  <div class="legend" id="legend"></div>
+  <div id="grid"></div>
+</div></section>
+
+<section class="section finalcta"><div class="wrap"><h2>Four days, something for everyone.</h2><span class="theme">The full detailed schedule arrives closer to the Convention</span><div><a class="btn btn-light" href="https://register.jainaconvention.org" target="_blank" rel="noopener">Register</a></div></div></section>
+
+<div id="site-footer"></div>
+<script src="assets/site.js?v=20260805g"></script>
+<script src="data/data-bundle.js?v=20260805g"></script>
+<script src="assets/data.js?v=20260805g"></script>
+<script>
+  /* Tracks and days are structural config (rarely change) and stay here.
+     The sessions themselves are the editable content — they live in data/schedule.csv. */
+  var TRACKS={spiritual:["Spiritual","#387736"],academic:["Academic","#0A2A5E"],youth:["Youth","#C4890F"],cultural:["Cultural","#C22032"],wellness:["Wellness","#1E7D74"],family:["Family & Kids","#2B4C9B"]};
+  var DAYS=[["fri","Fri","July 2"],["sat","Sat","July 3"],["sun","Sun","July 4"],["mon","Mon","July 5"]];
+  var S=[];   // sessions, loaded from data/schedule.csv below
+  /* Two ways to read the schedule:
+     - "By day"  : pick a day, see every track that day (filter tracks). [default]
+     - "By track": pick a track, see it across all four days (e.g. all Spiritual events). */
+  var mode="day", activeDay="sat", activeTracks=new Set(), activeTrack="spiritual";
+  function slugify(x){return (x||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
+  // Link a speaker to their bio only when it's an individual (not a group/placeholder).
+  function linkableSpeaker(w){return w && !/featured|open to all|young jains|sadhus|various|\bpanel\b|tba|guests?$/i.test(w);}
+  function controls(){
+    document.getElementById('viewtoggle').innerHTML=
+      '<button class="vt'+(mode==='day'?' on':'')+'" onclick="setMode(\'day\')">By day</button>'+
+      '<button class="vt'+(mode==='track'?' on':'')+'" onclick="setMode(\'track\')">By track</button>';
+    var days=document.getElementById('days'), trackWrap=document.getElementById('tracks'), lbl=document.getElementById('trackLbl');
+    if(mode==='day'){
+      days.innerHTML=DAYS.map(function(d){return '<button class="day'+(d[0]===activeDay?' active':'')+'" onclick="setDay(\''+d[0]+'\')">'+d[1]+'<small>'+d[2]+'</small></button>';}).join('');
+      lbl.style.display='';
+      trackWrap.innerHTML=Object.keys(TRACKS).map(function(k){return '<span class="tk-chip'+(activeTracks.has(k)?' on':'')+'" onclick="tg(\''+k+'\')"><span class="sw" style="background:'+TRACKS[k][1]+'"></span>'+TRACKS[k][0]+'</span>';}).join('');
+    } else {
+      days.innerHTML=Object.keys(TRACKS).map(function(k){return '<button class="day'+(k===activeTrack?' active':'')+'" onclick="setTrack(\''+k+'\')"><span class="sw" style="background:'+TRACKS[k][1]+'"></span>'+TRACKS[k][0]+'</button>';}).join('');
+      lbl.style.display='none'; trackWrap.innerHTML='';
+    }
+    document.getElementById('legend').innerHTML='<span style="font-weight:500;color:var(--ink)">Tracks:</span>'+Object.keys(TRACKS).map(function(k){return '<span><i style="background:'+TRACKS[k][1]+'"></i>'+TRACKS[k][0]+'</span>';}).join('');
+  }
+  function setMode(m){mode=m;controls();render();}
+  function setDay(d){activeDay=d;controls();render();}
+  function setTrack(k){activeTrack=k;controls();render();}
+  function tg(k){activeTracks.has(k)?activeTracks.delete(k):activeTracks.add(k);controls();render();}
+  // Render one card.
+  function card(s){
+    var c=TRACKS[s.tr][1];
+    var who = s.w ? (linkableSpeaker(s.w) ? '<a class="who" href="speakers.html#'+slugify(s.w)+'">'+s.w+'</a>' : '<span class="who">'+s.w+'</span>') : '';
+    var desc = s.desc || ('Full session details for &ldquo;'+s.ti+'&rdquo; will be confirmed as the 2027 program is finalized. Part of the '+TRACKS[s.tr][0]+' track'+(s.a?', for '+s.a.toLowerCase():'')+'.');
+    return '<div class="scard" style="border-left-color:'+c+'"><div class="scard-main" role="button" tabindex="0" aria-expanded="false"><h3>'+s.ti+'<span class="chev" aria-hidden="true">&rsaquo;</span></h3><div class="meta">'+who+'<span class="tk" style="color:'+c+'">'+TRACKS[s.tr][0]+'</span><span>'+s.r+'</span><span>'+s.a+'</span></div><div class="scard-desc" hidden>'+desc+'</div></div></div>';
+  }
+  // Group a list of sessions by time into the time-rail layout.
+  function timeGroups(list){
+    var order=[],by={};list.forEach(function(s){if(!by[s.t]){by[s.t]=[];order.push(s.t);}by[s.t].push(s);});
+    return order.map(function(tm){return '<div class="tgroup"><div class="time tnum">'+tm+'</div><div class="slots">'+by[tm].map(card).join('')+'</div></div>';}).join('');
+  }
+  function render(){
+    var q=document.getElementById('q').value.toLowerCase();
+    var g=document.getElementById('grid');
+    S.forEach(function(s,i){s._i=i;});
+    function match(s){return !q||(s.ti+' '+s.w).toLowerCase().indexOf(q)>=0;}
+    if(mode==='day'){
+      var list=S.filter(function(s){return s.d===activeDay;})
+                .filter(function(s){return activeTracks.size===0||activeTracks.has(s.tr);})
+                .filter(match);
+      if(!list.length){g.innerHTML='<div class="empty">No sessions match these filters.</div>';return;}
+      g.innerHTML=timeGroups(list);
+    } else {
+      var tlist=S.filter(function(s){return s.tr===activeTrack;}).filter(match);
+      if(!tlist.length){g.innerHTML='<div class="empty">No '+TRACKS[activeTrack][0]+' sessions match.</div>';return;}
+      g.innerHTML=DAYS.map(function(d){
+        var dayList=tlist.filter(function(s){return s.d===d[0];});
+        if(!dayList.length) return '';
+        return '<div class="daygroup"><h2 class="daygroup-h">'+d[1]+' · '+d[2]+'</h2>'+timeGroups(dayList)+'</div>';
+      }).join('');
+    }
+  }
+  controls();render();
+  // Tap (or keyboard-activate) a session card to expand its description.
+  function toggleCard(card){ if(!card) return; var desc=card.querySelector('.scard-desc'); if(!desc) return;
+    var main=card.querySelector('.scard-main'); var open=card.classList.toggle('open');
+    if(open){desc.removeAttribute('hidden');}else{desc.setAttribute('hidden','');}
+    if(main) main.setAttribute('aria-expanded', open?'true':'false'); }
+  var grid=document.getElementById('grid');
+  grid.addEventListener('click',function(e){ if(e.target.closest('a')) return; toggleCard(e.target.closest('.scard')); });
+  grid.addEventListener('keydown',function(e){ if(e.key!=='Enter'&&e.key!==' ') return; var main=e.target.closest('.scard-main'); if(!main) return; e.preventDefault(); toggleCard(main.closest('.scard')); });
+  // Load the editable session list, map its columns to the fields the page uses, then redraw.
+  loadCSV('data/schedule.csv').then(function(rows){
+    S=rows.map(function(r){
+      var tr=(r.track||'').toLowerCase();
+      if(!TRACKS[tr]) tr='spiritual';   // fallback so a mistyped track never breaks the page
+      return {d:(r.day||'').toLowerCase(), t:escHTML(r.time), ti:escHTML(r.title), w:escHTML(r.speaker), r:escHTML(r.room), tr:tr, a:escHTML(r.audience), desc:escHTML(r.description||'')};
+    });
+    render();
+  });
+</script>
+</body>
+</html>

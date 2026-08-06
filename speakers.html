@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'" />
+<title>Speakers — JAINA Convention 2027</title>
+<link rel="stylesheet" href="assets/site.css?v=20260805g" />
+</head>
+<body data-page="speakers">
+<div id="site-header"></div>
+
+<section class="pagehero"><div class="wrap">
+  <span class="eyebrow">Speakers</span>
+  <h1>The voices of 2027.</h1>
+  <p class="lead">We're curating keynote, religious, featured, and session speakers — scholars, monks and spiritual leaders, and changemakers from around the world. The lineup is announced through 2026–27.</p>
+  <div class="cta-row"><a class="btn btn-primary" href="index.html#updates">Be the first to know</a></div>
+</div></section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">2027 lineup</span><div class="sec-h">Announcing soon, by category.</div><p class="lead">The 2027 program brings voices across these tracks. Names, photos, and session topics will appear here as they're confirmed.</p></div>
+    <!-- Speaker cards are generated from data/speakers.csv — edit that file to add or change speakers; the design here never needs to be touched. -->
+    <div class="people" id="people-grid"></div>
+    <p style="margin-top:28px"><a class="btn btn-dark" href="index.html#updates">Get speaker announcements first</a></p>
+  </div>
+</section>
+
+<section class="section band-blue">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Voices that have inspired</span><div class="sec-h">2025 Convention Speakers.</div><p class="lead">A look back at keynote voices who inspired the JAINA community at the 2025 convention in Chicago. 2027 speakers will be announced in phases.</p></div>
+    <!-- 2025 retrospective cards come from data/speakers.csv rows with era=2025. -->
+    <div class="people" id="people-2025"></div>
+  </div>
+</section>
+
+<section class="section band-cream">
+  <div class="wrap" style="max-width:760px;text-align:center">
+    <span class="eyebrow">In good company</span>
+    <div class="sec-h" style="margin:10px 0 12px">A stage that draws remarkable voices.</div>
+    <p class="lead" style="margin:0 auto">Across its history the convention has welcomed monks and spiritual leaders, scholars, and inspiring changemakers from around the world — a sense of the calibre the 2027 stage will continue.</p>
+  </div>
+</section>
+
+<section class="section finalcta"><div class="wrap"><h2>Be the first to hear who's coming.</h2><span class="theme">The 2027 lineup is announced through 2026–27</span><div><a class="btn btn-light" href="index.html#updates">Get convention updates</a></div></div></section>
+
+<div id="site-footer"></div>
+<script src="assets/site.js?v=20260805g"></script>
+<script src="data/data-bundle.js?v=20260805g"></script>
+<script src="assets/data.js?v=20260805g"></script>
+<script>
+/* Speakers — rendered from data/speakers.csv (the editable list). Design stays in CSS. */
+(function(){
+  var grid = document.getElementById('people-grid'), grid25 = document.getElementById('people-2025');
+  if(!grid) return;
+  function slugify(x){return (x||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
+  function card(s){
+    var name=escHTML(s.name), role=escHTML(s.role), photo=(s.photo||'').trim();
+    var pic = photo
+      ? '<img class="pic" src="'+escHTML(photo)+'" alt="'+name+'" onerror="this.outerHTML=\'<div class=&quot;pic pic-soon&quot;>Announcing soon</div>\'">'
+      : '<div class="pic pic-soon">Announcing soon</div>';
+    return '<div class="person" id="'+slugify(s.name)+'">'+pic+'<div class="nm">'+name+'</div><div class="ro">'+role+'</div></div>';
+  }
+  loadCSV('data/speakers.csv').then(function(rows){
+    var is25=function(s){return (s.era||'').trim()==='2025';};
+    grid.innerHTML = rows.filter(function(s){return !is25(s);}).map(card).join('');
+    if(grid25) grid25.innerHTML = rows.filter(is25).map(card).join('');
+  }).catch(function(){ /* leave grids empty on failure */ });
+})();
+</script>
+</body>
+</html>

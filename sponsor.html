@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'" />
+<title>Sponsor & Support — JAINA Convention 2027</title>
+<link rel="stylesheet" href="assets/site.css?v=20260805g" />
+</head>
+<body data-page="sponsor">
+<div id="site-header"></div>
+
+<section class="pagehero"><div class="wrap">
+  <span class="eyebrow">Sponsor &amp; Support</span>
+  <h1>Power something specific.</h1>
+  <p class="lead">Registration is heavily subsidized by community generosity. Sponsorships and labhs let you make a tangible part of the convention possible — and every gift is tax-deductible (JAINA is a 501(c)(3)).</p>
+  <div class="cta-row"><a class="btn btn-primary" href="mailto:conventionfundraising@jaina.org">Become a sponsor</a><a class="btn btn-ghost" href="#donate">Make a donation</a></div>
+</div></section>
+
+<section class="section">
+  <div class="wrap" id="tiers">
+    <div class="sec-head"><span class="eyebrow">Grand Sponsorships</span><div class="sec-h">Lead the way.</div><p class="lead">Premier opportunities for families, individuals, and organizations to make a convention-wide impact — followed by labhs and sponsorships for every part of the gathering.</p></div>
+    <!-- Sponsorship opportunities are generated from data/sponsors.csv — edit that file to change tiers, prices, or availability; the design here is never touched. -->
+    <div id="tier-rows"></div>
+    <p class="muted" style="margin-top:22px;font-size:13.5px">All labhs, prices, and availability are from the official JAINA Convention 2027 sponsorship card.</p>
+    <p style="margin-top:14px"><a class="btn btn-dark" href="mailto:conventionfundraising@jaina.org">Contact the fundraising team</a></p>
+    <p class="muted" style="margin-top:12px;font-size:14px">Fundraising Chair: Sapan Bafna · <a href="mailto:conventionfundraising@jaina.org" style="color:var(--ultra)">conventionfundraising@jaina.org</a></p>
+  </div>
+</section>
+
+<section class="section band-cream" id="donate">
+  <div class="wrap feature">
+    <div>
+      <span class="eyebrow">Donate</span>
+      <div class="sec-h">Every gift helps.</div>
+      <p class="lead">Can't take a full labh? Any contribution helps keep registration affordable for families across North America. Secure donation; tax-deductible receipt provided.</p>
+      <div class="cta-row"><a class="btn btn-primary" href="pledge.html?labh=Well%20Wisher" target="_blank" rel="noopener">Donate as a Well Wisher — $251</a><a class="btn btn-ghost" href="pledge.html?labh=Registration%20Cost%20Assistance" target="_blank" rel="noopener">Help someone attend — $251</a></div>
+    </div>
+    <div id="pledge">
+      <span class="eyebrow">Pledge</span>
+      <div class="sec-h">Or make a pledge.</div>
+      <p class="lead">Commit now and arrange your contribution with the fundraising team — the pledge form takes two minutes.</p>
+      <div class="cta-row"><a class="btn btn-ghost" href="https://pledge.jainaconvention.org/" target="_blank" rel="noopener">Make a pledge</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="section finalcta"><div class="wrap"><h2>Power the convention.</h2><span class="theme">Every gift keeps registration affordable for all</span><div><a class="btn btn-light" href="faq.html#contact">Talk to the fundraising team</a></div></div></section>
+
+<div id="site-footer"></div>
+<script src="assets/site.js?v=20260805g"></script>
+<script src="data/data-bundle.js?v=20260805g"></script>
+<script src="assets/data.js?v=20260805g"></script>
+<script>
+/* Sponsorship opportunities — rendered from data/sponsors.csv (the editable list).
+   Placement/sizing follow the official card; the look is our own design system.
+   1. "Grand Sponsorships" -> cards; the top two (featured) sit larger with a saffron accent.
+   2. Every other group -> a category block of hairline labh rows.
+   Any card or row with a description is clickable to expand "what this labh gets." */
+(function(){
+  var rows=document.getElementById('tier-rows');
+  if(!rows) return;
+  function isFeat(r){return (r.featured||'').trim().toLowerCase()==='yes';}
+  function hasInfo(r){return !!(r.description||r.benefits);}
+  function chev(r){return hasInfo(r)?'<span class="s2-chev" aria-hidden="true">&rsaquo;</span>':'';}
+  function bens(r){ if(!r.benefits) return '';
+    return '<ul class="s2-bens">'+r.benefits.split('|').map(function(b){return '<li>'+escHTML(b.trim())+'</li>';}).join('')+'</ul>'; }
+  function info(r,cls){ if(!hasInfo(r)) return '';
+    return '<div class="'+cls+'" hidden>'+(r.description?escHTML(r.description):'')+bens(r)+'</div>'; }
+  /* Pledging goes through our pledge.html, which mirrors the live site's pledge.php:
+     it auto-fills the amount from this same CSV and forwards to the committee's CRM form
+     once data/pledge_settings.json is enabled (same settings as the live site's admin). */
+  var PLEDGE='pledge.html?labh=';
+  function pledgeHref(r){ return PLEDGE+encodeURIComponent(r.name); }
+  function gcard(r,upgrade){
+    var clickable=hasInfo(r);
+    var upNote=upgrade
+      ? '<div class="upgrade-note"><b>Optional upgrade — '+escHTML(upgrade.name.replace(' (Upgrade to For-Profit)',''))+', '+escHTML(upgrade.price)+':</b> '
+        +escHTML(upgrade.description)+' '+escHTML((upgrade.benefits||'').split('|').join(' · '))
+        +' <span style="white-space:nowrap">('+escHTML(upgrade.available)+')</span></div>'
+      : '';
+    return '<article class="scard2'+(isFeat(r)?' featured':'')+'"'+(clickable?' role="button" tabindex="0" aria-expanded="false"':'')+'>'
+      +(r.detail?'<div class="s2-tier">'+escHTML(r.detail)+'</div>':'')
+      +'<div class="s2-name">'+escHTML(r.name)+chev(r)+'</div>'
+      +'<div class="s2-price">'+escHTML(r.price)+'</div>'
+      +(r.available?'<div class="s2-av">'+escHTML(r.available)+'</div>':'')
+      +(isFeat(r)?'<div class="s2-holder">Sponsor to be announced</div>':'')
+      +info(r,'s2-desc')
+      +upNote
+      +'<a class="s2-pledge" href="'+escHTML(pledgeHref(r))+'" target="_blank" rel="noopener">Pledge now &rarr;</a>'
+      +'</article>';
+  }
+  /* category header colors follow the lite site */
+  function catClass(c){
+    if(/food/i.test(c)) return ' food';
+    if(/temple/i.test(c)) return ' temple';
+    if(/youth|nextgen/i.test(c)) return ' youth';
+    if(/souvenir/i.test(c)) return ' souvenir';
+    if(/speaker/i.test(c)) return ' speakers';
+    if(/booth/i.test(c)) return ' exhibit';
+    if(/programming/i.test(c)) return ' programming';
+    return ' seating';
+  }
+  loadCSV('data/sponsors.csv').then(function(list){
+    var grand=list.filter(function(r){return r.group==='Grand Sponsorships';});
+    var upgrade=grand.filter(function(r){return /upgrade/i.test(r.name);})[0]||null;
+    grand=grand.filter(function(r){return !/upgrade/i.test(r.name);});
+    var feat=grand.filter(isFeat), rest=grand.filter(function(r){return !isFeat(r);});
+    var cats=[], byCat={};
+    list.forEach(function(r){ if(r.group && r.group!=='Grand Sponsorships'){ if(!byCat[r.group]){byCat[r.group]=[];cats.push(r.group);} byCat[r.group].push(r); } });
+    var html='';
+    /* totals strip — computed from the list so it can never drift from the labh data */
+    var totalLabhs=list.reduce(function(n,r){var m=/(\d+)/.exec(r.available||'');return n+(m?parseInt(m[1],10):0);},0);
+    var lowest=list.map(function(r){var m=/\$([\d,]+)/.exec(r.price||'');return m?parseInt(m[1].replace(/,/g,''),10):null;})
+                   .filter(function(v){return v;}).sort(function(a,b){return a-b;})[0];
+    var catCount=(function(){var seen={},n=0;list.forEach(function(r){if(r.group&&!seen[r.group]){seen[r.group]=1;n++;}});return n;})();
+    html+='<div class="labh-stats">'
+      +'<div class="labh-stat"><b>'+catCount+'</b><span>Categories of labhs &amp; sponsorships</span></div>'
+      +'<div class="labh-stat"><b>'+totalLabhs+'+</b><span>Labhs &amp; sponsorships available</span></div>'
+      +'<div class="labh-stat"><b>$'+(lowest?lowest.toLocaleString():'251')+'+</b><span>Choose the amount you wish to give</span></div>'
+      +'<div class="labh-stat"><b>4</b><span>Days of convention programming</span></div>'
+      +'</div>';
+    if(feat.length) html+='<div class="grand-top">'+feat.map(function(r){return gcard(r,null);}).join('')+'</div>';
+    if(rest.length) html+='<div class="grand-rest">'+rest.map(function(r){return gcard(r, /for-profit/i.test(r.name)?upgrade:null);}).join('')+'</div>';
+    if(cats.length){
+      html+='<div class="labhgrid">'+cats.map(function(c){
+        return '<article class="labh-cat"><div class="labh-cat-h'+catClass(c)+'">'+escHTML(c)+'</div>'
+          + byCat[c].map(function(r){
+              var clickable=hasInfo(r);
+              return '<div class="labh-row"'+(clickable?' role="button" tabindex="0" aria-expanded="false"':'')+'>'
+                + '<span class="lr-name">'+escHTML(r.name)+(clickable?'<span class="lr-chev" aria-hidden="true">&rsaquo;</span>':'')+'</span>'
+                + '<span class="lr-price">'+escHTML(r.price)+'</span>'
+                + '<span class="lr-qty">'+escHTML(r.available)+'</span>'
+                + '<a class="lr-pledge" href="'+escHTML(pledgeHref(r))+'" target="_blank" rel="noopener">Pledge &rarr;</a>'
+                + info(r,'lr-desc')
+                + '</div>';
+            }).join('')
+          + '</article>';
+      }).join('')+'</div>';
+    }
+    rows.innerHTML=html;
+    if(window.jainaReveal) window.jainaReveal(rows);
+  }).catch(function(){ /* leave empty on failure */ });
+  // Click / keyboard on a card or row toggles its description.
+  function toggle(el){ if(!el) return; var d=el.querySelector('.s2-desc, .lr-desc'); if(!d) return;
+    var open=el.classList.toggle('open'); if(open){d.removeAttribute('hidden');} else {d.setAttribute('hidden','');}
+    el.setAttribute('aria-expanded', open?'true':'false'); }
+  rows.addEventListener('click',function(e){ if(e.target.closest('a')) return; toggle(e.target.closest('.labh-row, .scard2')); });
+  rows.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ var el=e.target.closest('.labh-row, .scard2'); if(el){ e.preventDefault(); toggle(el); } } });
+})();
+</script>
+</body>
+</html>

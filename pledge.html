@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Pledge — JAINA Convention 2027</title>
+<link rel="stylesheet" href="assets/site.css?v=20260805g" />
+<style>
+  .pledge-card{max-width:640px;margin:0 auto;background:#fff;border:1px solid rgba(10,42,94,.11);border-radius:22px;box-shadow:0 10px 26px rgba(10,42,94,.07);padding:36px;text-align:center}
+  .pledge-card .pc-eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--gold-deep,#96690A)}
+  .pledge-card h1{font-size:clamp(24px,4.5vw,32px);margin:12px 0 6px}
+  .pledge-card .pc-labh{font-family:var(--fs-disp);font-size:23px;color:var(--ink);margin-top:18px}
+  .pledge-card .pc-amount{font-family:var(--fs-sans);font-weight:500;font-size:34px;color:var(--green);line-height:1;margin-top:10px}
+  .pledge-card .pc-av{font-size:13.5px;color:var(--muted);margin-top:7px}
+  .pledge-card .pc-desc{font-size:14.5px;color:var(--muted);line-height:1.55;margin:16px auto 0;max-width:46ch}
+  .pledge-card .pc-note{font-size:13.5px;color:var(--muted);margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)}
+  .pledge-card .cta-row{justify-content:center;margin-top:22px}
+</style>
+</head>
+<body data-page="pledge">
+<div id="site-header"></div>
+
+<section class="pagehero"><div class="wrap">
+  <span class="eyebrow">Pledge</span>
+  <h1>Your Daan. Our Dharma.</h1>
+  <p class="lead">Thank you for choosing to support JAINA Convention 2027.</p>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="pledge-card" id="card">
+    <div class="pc-eyebrow">Pledge Interest</div>
+    <h1 id="pc-title">Loading&hellip;</h1>
+  </div>
+</div></section>
+
+<div id="site-footer"></div>
+<script src="assets/site.js?v=20260805g"></script>
+<script src="data/data-bundle.js?v=20260805g"></script>
+<script src="assets/data.js?v=20260805g"></script>
+<script>
+/* Pledge hand-off — mirrors the convention's pledge.php (ver_19) on our static host.
+   The sponsorship page passes only the selected labh name (?labh=...). This page:
+   1. Looks the labh up in data/sponsors.csv and auto-fills its amount and availability.
+   2. Reads data/pledge_settings.json (same fields as the live site's pledge settings,
+      plus amount_param). When enabled with a CRM base_url, it forwards the visitor to
+      the CRM form with labh + amount + source attached — identical to pledge.php.
+   3. Until then, it shows a branded "coming soon" card with an email fallback.
+   To go live: edit data/pledge_settings.json — set "enabled": true and the CRM form URL
+   as "base_url" (same values the committee enters in the live site's admin page). */
+(function(){
+  var card=document.getElementById('card');
+  function esc(x){return escHTML(x==null?'':String(x));}
+  var labh=(new URLSearchParams(location.search).get('labh')||'').replace(/\s+/g,' ').trim().slice(0,300);
+  if(!labh){ location.replace('sponsor.html#tiers'); return; }
+
+  function settings(){
+    return fetch('data/pledge_settings.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():{};}).catch(function(){return {};});
+  }
+  function findRow(rows){
+    var want=labh.toLowerCase();
+    var hit=rows.filter(function(r){return (r.name||'').toLowerCase()===want;})[0];
+    if(!hit) hit=rows.filter(function(r){return (r.name||'').toLowerCase().indexOf(want)>-1;})[0];
+    return hit||null;
+  }
+  Promise.all([loadCSV('data/sponsors.csv').catch(function(){return [];}), settings()]).then(function(res){
+    var row=findRow(res[0]||[]), cfg=res[1]||{};
+    var amount=row?row.price:'', avail=row?row.available:'', desc=row?row.description:'';
+
+    if(cfg.enabled && cfg.base_url){
+      try{
+        var u=new URL(cfg.base_url);
+        u.searchParams.set(cfg.labh_param||'labh', labh);
+        if(amount && cfg.amount_param) u.searchParams.set(cfg.amount_param, amount);
+        if(cfg.source_param && cfg.source_value) u.searchParams.set(cfg.source_param, cfg.source_value);
+        card.innerHTML='<div class="pc-eyebrow">Pledge Interest</div><h1>Taking you to the pledge form&hellip;</h1>'
+          +'<div class="pc-labh">'+esc(labh)+(amount?' &middot; '+esc(amount):'')+'</div>'
+          +'<div class="pc-note">If nothing happens, <a href="'+esc(u.toString())+'" style="color:var(--ultra)">continue to the pledge form &rarr;</a></div>';
+        location.replace(u.toString());
+        return;
+      }catch(e){ /* fall through to the coming-soon card */ }
+    }
+
+    var mail='mailto:conventionfundraising@jaina.org?subject='+encodeURIComponent('Pledge interest: '+labh+(amount?' ('+amount+')':''))
+      +'&body='+encodeURIComponent('Jai Jinendra,\n\nI would like to pledge the following labh:\n\nLabh: '+labh+(amount?'\nAmount: '+amount:'')+'\n\nName:\nPhone:\nCity / Sangh:\n\nThank you.');
+    card.innerHTML='<div class="pc-eyebrow">Pledge Interest</div>'
+      +'<h1>Pledge form coming soon</h1>'
+      +'<p class="muted" style="margin-top:4px">You selected:</p>'
+      +'<div class="pc-labh">'+esc(labh)+'</div>'
+      +(amount?'<div class="pc-amount">'+esc(amount)+'</div>':'')
+      +(avail?'<div class="pc-av">'+esc(avail)+'</div>':'')
+      +(desc?'<div class="pc-desc">'+esc(desc)+'</div>':'')
+      +'<div class="pc-note">The online pledge form is being finalized. Email the fundraising team and we’ll record your pledge personally — or return to the sponsorship page.</div>'
+      +'<div class="cta-row"><a class="btn btn-primary" href="'+esc(mail)+'">Contact the Fundraising Team</a>'
+      +'<a class="btn btn-ghost" href="sponsor.html#tiers">Return to Sponsorships</a></div>';
+  });
+})();
+</script>
+</body>
+</html>

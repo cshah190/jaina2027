@@ -1,0 +1,3 @@
+tier,name,city,photo,note
+Maha Sanghpati,,,,"To feature the Maha Sanghpati, fill in name, city, and a photo path (e.g. assets/patrons/name.jpg). Leave name blank to show the placeholder invitation."
+Sanghpati,,,,"One row per Sanghpati — copy this row for each. Fill in name, city, and photo path; leave name blank to keep the placeholder invitation."

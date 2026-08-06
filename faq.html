@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'" />
+<title>FAQ — JAINA Convention 2027</title>
+<link rel="stylesheet" href="assets/site.css?v=20260805g" />
+</head>
+<body data-page="faq">
+<div id="site-header"></div>
+
+<section class="pagehero faq-hero"><div class="wrap">
+  <span class="eyebrow">FAQ</span>
+  <h1>What would you like to know?</h1>
+  <p class="lead">Answers to the most common questions about the convention, organized by topic. <span class="muted">Answers are updated as the committee confirms 2027 details.</span></p>
+</div></section>
+
+<section class="section"><div class="wrap" style="max-width:880px">
+  <div class="faq-group-h" style="margin-bottom:12px">Pick a topic</div>
+  <div class="faq-topics" id="faq-topics"></div>
+  <div class="faq-count" id="faq-count"></div>
+  <div class="faq-results" id="faq-results"></div>
+  <div id="contact" style="margin-top:44px;padding-top:24px;border-top:1px solid var(--line)">
+    <div class="sec-h" style="font-size:24px;margin-bottom:8px">Still need help?</div>
+    <p class="lead">Reach the help desk at <a href="mailto:info@jaina.org" style="color:var(--ultra);border-bottom:1px solid var(--saffron)">info@jaina.org</a>, registration questions at <a href="mailto:registration@jaina.org" style="color:var(--ultra);border-bottom:1px solid var(--saffron)">registration@jaina.org</a>, or sponsorship at <a href="mailto:conventionfundraising@jaina.org" style="color:var(--ultra);border-bottom:1px solid var(--saffron)">conventionfundraising@jaina.org</a>.</p>
+  </div>
+</div></section>
+
+<section class="section finalcta"><div class="wrap"><h2>Still curious? Come see for yourself.</h2><span class="theme">Timeless Values for Our Evolving World</span><div><a class="btn btn-light" href="https://register.jainaconvention.org" target="_blank" rel="noopener">Register</a></div></div></section>
+
+<div id="site-footer"></div>
+<script src="data/data-bundle.js?v=20260805g"></script>
+<script src="assets/data.js?v=20260805g"></script>
+<script src="assets/site.js?v=20260805g"></script>
+<script>
+/* Topic-driven FAQ — reads data/faq.csv (editable like a spreadsheet). Pick a topic
+   button to reveal its questions; click a question to expand the answer. */
+(function(){
+  var topicsEl=document.getElementById('faq-topics');
+  var countEl=document.getElementById('faq-count');
+  var resultsEl=document.getElementById('faq-results');
+  var DATA=[], TOPICS=[], activeTopic='';
+
+  function render(){
+    if(!activeTopic){ resultsEl.innerHTML=''; countEl.textContent=''; return; }
+    var list=DATA.filter(function(it){return it.topic===activeTopic;});
+    resultsEl.innerHTML='<div class="faq-group">'+list.map(function(it){
+      return '<div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">'
+        +'<span>'+escHTML(it.question)+'</span><span class="tw" aria-hidden="true">+</span></button>'
+        +'<div class="faq-a" hidden>'+escHTML(it.answer)+'</div></div>';
+    }).join('')+'</div>';
+    countEl.innerHTML=list.length+(list.length===1?' question':' questions')+' in '+escHTML(activeTopic);
+  }
+
+  resultsEl.addEventListener('click',function(e){
+    var btn=e.target.closest('.faq-q'); if(!btn) return;
+    var a=btn.nextElementSibling, isOpen=!a.hasAttribute('hidden');
+    if(isOpen){a.setAttribute('hidden','');btn.setAttribute('aria-expanded','false');btn.querySelector('.tw').textContent='+';}
+    else{a.removeAttribute('hidden');btn.setAttribute('aria-expanded','true');btn.querySelector('.tw').textContent='–';}
+  });
+
+  loadCSV('data/faq.csv').then(function(rows){
+    DATA=rows.filter(function(r){return r.question&&r.answer;});
+    TOPICS=[]; DATA.forEach(function(r){ if(TOPICS.indexOf(r.topic)<0) TOPICS.push(r.topic); });
+    topicsEl.innerHTML=TOPICS.map(function(t){return '<button class="faq-chip" type="button" data-t="'+escHTML(t)+'">'+escHTML(t)+'</button>';}).join('');
+    topicsEl.addEventListener('click',function(e){
+      var c=e.target.closest('.faq-chip'); if(!c) return;
+      activeTopic=c.getAttribute('data-t');
+      Array.prototype.forEach.call(topicsEl.children,function(ch){ch.classList.toggle('on',ch===c);});
+      render();
+    });
+    // Deep link from other pages: faq.html#t=<topic-slug> opens that topic automatically.
+    function slug(s){return (s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
+    var want=(location.hash.match(/[#&]t=([^&]+)/)||[])[1];
+    if(want){
+      want=decodeURIComponent(want).toLowerCase();
+      Array.prototype.some.call(topicsEl.children,function(ch){
+        var t=ch.getAttribute('data-t');
+        if(slug(t)===want||t.toLowerCase()===want){ ch.click(); ch.scrollIntoView({behavior:'smooth',block:'center'}); return true; }
+        return false;
+      });
+    }
+    // No deep link? Open the first topic so questions are visible right away
+    // (visitors shouldn't have to guess that the chips are clickable).
+    if(!activeTopic && topicsEl.firstChild) topicsEl.firstChild.click();
+  }).catch(function(){ resultsEl.innerHTML='<div class="faq-empty">Couldn’t load the FAQ right now. Please refresh the page.</div>'; });
+})();
+</script>
+</body>
+</html>

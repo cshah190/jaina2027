@@ -1,0 +1,8 @@
+{
+    "enabled": true,
+    "base_url": "https://pledge.jainaconvention.org/",
+    "labh_param": "labh",
+    "amount_param": "",
+    "source_param": "",
+    "source_value": ""
+}
